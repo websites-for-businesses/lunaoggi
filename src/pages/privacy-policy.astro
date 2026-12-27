@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildWebPageSchema,
+  CONTACT_EMAIL,
+} from '../lib/seo';
+
+const pageTitle = 'Privacy Policy | LunaOggi';
+const pageDescription =
+  'Informativa sulla privacy di LunaOggi: informazioni su hosting statico, assenza di cookie di profilazione e trattamento dei dati.';
+
+const breadcrumbs = [
+  { label: 'Oggi', href: '/' },
+  { label: 'Privacy Policy', href: '/privacy-policy/' },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDescription,
+    url: buildCanonicalUrl('/privacy-policy/'),
+  }),
+  buildBreadcrumbSchema(breadcrumbs),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/privacy-policy/"
+  schemas={schemas}
+>
+  <div class="mx-auto max-w-[1200px] px-4 pt-6 pb-10 md:px-6 lg:px-8 lg:pt-10">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <article class="max-w-[760px]">
+      <h1 class="text-[34px] font-bold leading-tight text-[#F1F5F9] md:text-[48px]">
+        Privacy Policy
+      </h1>
+
+      <div class="mt-6 space-y-5 text-base leading-relaxed text-[#B5C2D6]">
+        <p>
+          Questa informativa descrive le modalità di trattamento dei dati degli utenti che visitano
+          il sito <strong class="text-[#F1F5F9]">lunaoggi.com</strong> (LunaOggi).
+        </p>
+
+        <h2 class="pt-3 text-2xl font-semibold text-[#F1F5F9]">
+          1. Hosting e log tecnici
+        </h2>
+        <p>
+          LunaOggi è un sito statico ospitato su <strong class="text-[#F1F5F9]">Cloudflare Pages</strong>.
+          Per garantire la sicurezza, la distribuzione dei contenuti e la protezione da traffico
+          anomalo, l’infrastruttura di rete può registrare temporaneamente dati tecnici di
+          connessione (come indirizzo IP, user-agent, data e ora della richiesta e risorsa
+          richiesta) nei log di sistema del fornitore di hosting.
+        </p>
+
+        <h2 class="pt-3 text-2xl font-semibold text-[#F1F5F9]">
+          2. Cookie e archiviazione locale
+        </h2>
+        <p>
+          Al momento LunaOggi non utilizza cookie di profilazione, cookie pubblicitari né script
+          di analisi statistica di terze parti. Non vengono creati profili utente, non esiste
+          alcuna registrazione e non viene richiesta la geolocalizzazione del dispositivo.
+        </p>
+
+        <h2 class="pt-3 text-2xl font-semibold text-[#F1F5F9]">
+          3. Pubblicità futura
+        </h2>
+        <p>
+          Qualora in futuro vengano attivati servizi pubblicitari (come Google AdSense) o strumenti
+          di misurazione, questa informativa verrà aggiornata prima dell’attivazione e verranno
+          implementati gli eventuali meccanismi di consenso richiesti dalla normativa europea
+          applicabile.
+        </p>
+
+        <h2 class="pt-3 text-2xl font-semibold text-[#F1F5F9]">
+          4. Contatti e titolare
+        </h2>
+        <p>
+          Per qualsiasi richiesta relativa alla privacy o ai dati tecnici è possibile scrivere a{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} class="font-medium text-[#8AB8F5] hover:underline">
+            {CONTACT_EMAIL}
+          </a>
+          . Prima del lancio commerciale o dell’attivazione di servizi pubblicitari, i dati
+          identificativi completi del titolare del trattamento devono essere integrati in questa
+          sezione secondo la normativa vigente.
+        </p>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

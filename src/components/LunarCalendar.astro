@@ -1,0 +1,211 @@
+---
+import MoonVisual from "./MoonVisual.astro";
+import { WEEKDAY_ABBR_MON } from "../lib/dates";
+import type { MonthCalendarData } from "../lib/astronomy";
+
+interface Props {
+  calendar: MonthCalendarData;
+  todayDateKey: string;
+  prevMonth?: { label: string; href: string } | null;
+  nextMonth?: { label: string; href: string } | null;
+  showHeaderControls?: boolean;
+  idPrefix?: string;
+}
+
+const {
+  calendar,
+  todayDateKey,
+  prevMonth = null,
+  nextMonth = null,
+  showHeaderControls = true,
+  idPrefix = `${calendar.year}-${calendar.month}`,
+} = Astro.props;
+---
+
+<section aria-labelledby={`cal-heading-${idPrefix}`} class="card-observatory p-2.5 sm:p-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2
+        id={`cal-heading-${idPrefix}`}
+        class="text-xl font-semibold text-[#F1F5F9] sm:text-2xl"
+      >
+        Calendario lunare di {calendar.monthNameLower} {calendar.year}
+      </h2>
+      <p class="mt-1 text-sm text-[#93A4BE]">
+        Fasi giornaliere calcolate per il fuso orario Europe/Rome.
+      </p>
+    </div>
+
+    {showHeaderControls && (
+      <nav aria-label="Navigazione mesi" class="flex items-center gap-2">
+        {prevMonth ? (
+          <a href={prevMonth.href} class="btn-secondary text-sm">
+            <span aria-hidden="true">&larr;</span>
+            <span>{prevMonth.label}</span>
+          </a>
+        ) : (
+          <span class="btn-secondary text-sm" aria-disabled="true">
+            <span aria-hidden="true">&larr;</span>
+            <span>Mese precedente</span>
+          </span>
+        )}
+
+        {nextMonth ? (
+          <a href={nextMonth.href} class="btn-secondary text-sm">
+            <span>{nextMonth.label}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        ) : (
+          <span class="btn-secondary text-sm" aria-disabled="true">
+            <span>Mese successivo</span>
+            <span aria-hidden="true">&rarr;</span>
+          </span>
+        )}
+      </nav>
+    )}
+  </div>
+
+  <!-- Weekday header row (Monday first) -->
+  <div
+    class="mt-5 grid grid-cols-7 gap-0.5 text-center text-[11px] font-medium text-[#93A4BE] sm:mt-6 sm:gap-2 sm:text-sm"
+    role="row"
+  >
+    {
+      WEEKDAY_ABBR_MON.map((dayAbbr) => (
+        <div role="columnheader" class="min-w-0 py-1.5">
+          {dayAbbr}
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- 7-column calendar grid -->
+  <div
+    class="mt-1 grid grid-cols-7 gap-0.5 sm:gap-2"
+    role="grid"
+    aria-label={`Calendario lunare ${calendar.monthNameLower} ${calendar.year}`}
+    data-calendar-grid
+  >
+    {
+      calendar.cells.map((cell) => {
+        if (cell.kind === 'empty' || !cell.dayData) {
+          return (
+            <div
+              class="min-h-[48px] min-w-0 rounded-lg border border-transparent bg-[#080E1C]/35 sm:min-h-[88px] sm:rounded-xl"
+              aria-hidden="true"
+            />
+          );
+        }
+
+      const d = cell.dayData;
+      const isToday = d.dateKey === todayDateKey;
+      const hasMajor = d.majorEvent !== null;
+      const cellLabel = `${d.day} ${calendar.monthNameLower} ${calendar.year}: ${d.phaseName}, illuminazione ${d.illumination}%${
+        d.majorEvent
+          ? `, ${d.majorEvent.name} alle ${d.majorEvent.italianTime}`
+          : ""
+      }${isToday ? " (Oggi)" : ""}`;
+
+        return (
+          <div
+            role="gridcell"
+            tabindex="0"
+            aria-label={cellLabel}
+            data-cal-date={d.dateKey}
+            class:list={[
+              'relative flex min-h-[48px] min-w-0 flex-col items-center justify-between rounded-lg border p-1 text-center transition-colors focus-visible:outline-2 focus-visible:outline-[#8AB8F5] sm:min-h-[88px] sm:rounded-xl sm:p-2',
+              isToday
+                ? 'border-2 border-[#8AB8F5] bg-[#17253D]'
+                : hasMajor
+                  ? 'border-[#8AB8F5]/55 bg-[#132038]'
+                  : 'border-[#293B57]/80 bg-[#0B1324]',
+            ]}
+          >
+            <div class="flex w-full items-center justify-between gap-0.5">
+              <span
+                class:list={[
+                  'text-[11px] leading-none font-semibold tabular-nums sm:text-sm',
+                  isToday ? 'text-[#8AB8F5]' : hasMajor ? 'text-[#8AB8F5]' : 'text-[#F1F5F9]',
+                ]}
+              >
+                {d.day}
+              </span>
+              {isToday && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8AB8F5] sm:hidden"
+                  />
+                  <span
+                    data-today-badge
+                    class="hidden rounded bg-[#8AB8F5] px-1 py-0.5 text-[10px] font-bold leading-none text-[#080E1C] sm:inline-block"
+                  >
+                    Oggi
+                  </span>
+                </>
+              )}
+              {!isToday && hasMajor && (
+                <span
+                  aria-hidden="true"
+                  class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8AB8F5]"
+                  title={d.majorEvent?.name}
+                />
+              )}
+            </div>
+
+            <div class="my-0.5">
+              <MoonVisual
+                phaseAngle={d.phaseAngle}
+                phaseName={d.phaseName}
+                illumination={d.illumination}
+                size="cell"
+                idSuffix={`${idPrefix}-d${d.day}`}
+                decorative={true}
+              />
+            </div>
+
+            <span class="hidden w-full truncate text-[11px] leading-tight text-[#B5C2D6] sm:block">
+              {hasMajor ? d.majorEvent?.name : `${d.illumination}%`}
+            </span>
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <!-- Legend -->
+  <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#293B57]/70 pt-4 text-xs text-[#93A4BE]">
+    <div class="inline-flex items-center gap-2">
+      <span
+        class="inline-block h-3 w-3 rounded border-2 border-[#8AB8F5] bg-[#17253D]"
+        aria-hidden="true"
+      />
+      <span>Giorno corrente (Oggi)</span>
+    </div>
+    <div class="inline-flex items-center gap-2">
+      <span class="inline-block h-3 w-3 rounded border border-[#8AB8F5]/65 bg-[#132038]" aria-hidden="true" />
+      <span>Fase lunare principale</span>
+    </div>
+  </div>
+
+  <!-- Readable major events list (especially helpful on mobile) -->
+  {
+    calendar.majorEvents.length > 0 && (
+      <div class="mt-5 border-t border-[#293B57]/70 pt-4">
+        <h3 class="text-sm font-semibold text-[#F1F5F9]">
+          Eventi lunari principali di {calendar.monthNameLower} {calendar.year}
+        </h3>
+        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+          {calendar.majorEvents.map((ev) => (
+            <li class="flex items-center justify-between rounded-xl border border-[#293B57] bg-[#0B1324] px-3 py-2 text-sm">
+              <span class="font-medium text-[#8AB8F5]">{ev.name}</span>
+              <span class="text-[#B5C2D6] tabular-nums">
+                {ev.italianDate} &middot; {ev.italianTime}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>

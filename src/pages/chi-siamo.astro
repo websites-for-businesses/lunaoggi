@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildWebPageSchema,
+} from '../lib/seo';
+
+const pageTitle = 'Chi siamo | LunaOggi';
+const pageDescription =
+  'Scopri cos’è LunaOggi, come vengono calcolate le fasi lunari per il fuso orario italiano (Europe/Rome) e il nostro approccio astronomico.';
+
+const breadcrumbs = [
+  { label: 'Oggi', href: '/' },
+  { label: 'Chi siamo', href: '/chi-siamo/' },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDescription,
+    url: buildCanonicalUrl('/chi-siamo/'),
+  }),
+  buildBreadcrumbSchema(breadcrumbs),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/chi-siamo/"
+  schemas={schemas}
+>
+  <div class="mx-auto max-w-[1200px] px-4 pt-6 pb-10 md:px-6 lg:px-8 lg:pt-10">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <article class="max-w-[760px]">
+      <h1 class="text-[34px] font-bold leading-tight text-[#F1F5F9] md:text-[48px]">
+        Chi siamo
+      </h1>
+
+      <div class="mt-6 space-y-5 text-base leading-relaxed text-[#B5C2D6]">
+        <p>
+          <strong class="text-[#F1F5F9]">LunaOggi</strong> è un servizio web italiano dedicato
+          all’osservazione astronomica delle fasi lunari. Il progetto nasce con l’obiettivo di
+          offrire uno strumento chiaro, veloce e privo di distrazioni per consultare la fase lunare
+          di oggi, la percentuale di illuminazione, l’età della Luna e il calendario mensile
+          completo.
+        </p>
+
+        <h2 class="pt-3 text-2xl font-semibold text-[#F1F5F9]">
+          Metodo di calcolo astronomico
+        </h2>
+        <p>
+          Tutti i dati presenti su LunaOggi non si basano su stime fisse, ma sono calcolati tramite
+          la libreria astronomica open-source <code>astronomy-engine</code>, che implementa modelli
+          ephemeris ad alta precisione per la posizione di Sole, Terra e Luna.
+        </p>
+        <p>
+          Ogni data e orario è espresso nel fuso orario ufficiale italiano (
+          <code>Europe/Rome</code>), gestendo automaticamente il passaggio tra ora solare (CET) e
+          ora legale (CEST). Nei giorni in cui ricorre una fase principale (Luna nuova, Primo
+          quarto, Luna piena o Ultimo quarto), il calcolo utilizza l’istante esatto dell’evento;
+          negli altri giorni viene utilizzato come riferimento il mezzogiorno locale (12:00).
+        </p>
+
+        <h2 class="pt-3 text-2xl font-semibold text-[#F1F5F9]">
+          Orientamento e visualizzazione
+        </h2>
+        <p>
+          Le illustrazioni lunari mostrano la geometria di illuminazione reale osservabile
+          dall’Italia e dall’emisfero boreale: il lato destro si illumina durante la fase crescente
+          e il lato sinistro rimane illuminato durante la fase calante. La texture della superficie
+          lunare deriva dal{' '}
+          <a
+            href="https://svs.gsfc.nasa.gov/4720"
+            rel="noopener noreferrer"
+            class="font-medium text-[#8AB8F5] hover:underline"
+          >
+            CGI Moon Kit della NASA (Scientific Visualization Studio / LROC)
+          </a>
+          .
+        </p>
+
+        <p class="pt-2">
+          Per segnalazioni o domande puoi scriverci alla pagina{' '}
+          <a href="/contatti/" class="font-medium text-[#8AB8F5] hover:underline">
+            Contatti
+          </a>{' '}
+          oppure consultare direttamente la{' '}
+          <a href="/" class="font-medium text-[#8AB8F5] hover:underline">
+            fase lunare di oggi
+          </a>
+          .
+        </p>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

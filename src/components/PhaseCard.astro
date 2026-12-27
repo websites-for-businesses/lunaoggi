@@ -1,0 +1,101 @@
+---
+import MoonVisual from './MoonVisual.astro';
+import type { MajorLunarEvent } from '../lib/astronomy';
+
+interface Props {
+  event: MajorLunarEvent;
+  isNearest?: boolean;
+  showCalendarLink?: boolean;
+  idSuffix?: string;
+  cardIndex?: number;
+}
+
+const {
+  event,
+  isNearest = false,
+  showCalendarLink = false,
+  idSuffix = `phase-${event.quarter}`,
+  cardIndex,
+} = Astro.props;
+
+const phaseAngles: Record<0 | 1 | 2 | 3, number> = {
+  0: 0,
+  1: 90,
+  2: 180,
+  3: 270,
+};
+
+const phaseIllumination: Record<0 | 1 | 2 | 3, number> = {
+  0: 0,
+  1: 50,
+  2: 100,
+  3: 50,
+};
+---
+
+<article
+  data-upcoming-card={cardIndex !== undefined ? String(cardIndex) : undefined}
+  class:list={[
+    'flex flex-col justify-between rounded-[16px] border p-4 transition-colors sm:p-5',
+    isNearest
+      ? 'border-[#8AB8F5]/50 bg-[#17253D]'
+      : 'border-[#293B57] bg-[#101B30]',
+  ]}
+>
+  <div class="flex items-start gap-3.5">
+    <div class="shrink-0">
+      <MoonVisual
+        phaseAngle={phaseAngles[event.quarter]}
+        phaseName={event.name}
+        illumination={phaseIllumination[event.quarter]}
+        size="card"
+        idSuffix={idSuffix}
+        decorative={true}
+        dataMoonId={cardIndex !== undefined ? `upcoming-${cardIndex}` : undefined}
+      />
+    </div>
+    <div class="min-w-0 flex-1">
+      {
+        isNearest && (
+          <p class="mb-1 text-xs font-semibold tracking-wide text-[#8AB8F5]">
+            Prossimo evento
+          </p>
+        )
+      }
+      <h3
+        class="text-base font-semibold text-[#F1F5F9]"
+        data-upcoming-name={cardIndex !== undefined ? String(cardIndex) : undefined}
+      >
+        {event.name}
+      </h3>
+      <p
+        class="mt-1 text-sm font-medium text-[#B5C2D6] tabular-nums"
+        data-upcoming-date={cardIndex !== undefined ? String(cardIndex) : undefined}
+      >
+        {event.italianDate}
+      </p>
+      <p class="mt-0.5 text-xs text-[#93A4BE] tabular-nums">
+        Ore{' '}
+        <span data-upcoming-time={cardIndex !== undefined ? String(cardIndex) : undefined}>
+          {event.italianTime}
+        </span>{' '}
+        (ora italiana)
+      </p>
+    </div>
+  </div>
+
+  {
+    showCalendarLink && (
+      <div class="mt-4 border-t border-[#293B57]/70 pt-3">
+        <a
+          href={event.calendarPath}
+          data-upcoming-link={cardIndex !== undefined ? String(cardIndex) : undefined}
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8AB8F5] no-underline hover:underline"
+        >
+          <span>Vedi calendario del mese</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    )
+  }
+</article>

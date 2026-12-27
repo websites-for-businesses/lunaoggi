@@ -1,0 +1,32 @@
+---
+import PhaseCard from './PhaseCard.astro';
+import type { MajorLunarEvent } from '../lib/astronomy';
+
+interface Props {
+  events: MajorLunarEvent[];
+  showCalendarLinks?: boolean;
+  idPrefix?: string;
+  trackDynamic?: boolean;
+}
+
+const {
+  events,
+  showCalendarLinks = true,
+  idPrefix = 'upcoming',
+  trackDynamic = false,
+} = Astro.props;
+---
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {
+    events.map((event, idx) => (
+      <PhaseCard
+        event={event}
+        isNearest={idx === 0}
+        showCalendarLink={showCalendarLinks}
+        idSuffix={`${idPrefix}-${idx}`}
+        cardIndex={trackDynamic ? idx : undefined}
+      />
+    ))
+  }
+</div>

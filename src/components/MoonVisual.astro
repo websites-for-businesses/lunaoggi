@@ -1,0 +1,140 @@
+---
+import { getMoonLitPath } from '../lib/moon-render';
+import type { LunarPhaseName } from '../lib/astronomy';
+
+interface Props {
+  phaseAngle: number;
+  phaseName: LunarPhaseName;
+  illumination: number;
+  size?: 'hero' | 'card' | 'cell' | 'guide';
+  idSuffix?: string;
+  decorative?: boolean;
+  dataMoonId?: string;
+  className?: string;
+}
+
+const {
+  phaseAngle,
+  phaseName,
+  illumination,
+  size = 'card',
+  idSuffix = 'moon',
+  decorative = false,
+  dataMoonId,
+  className = '',
+} = Astro.props;
+
+const litPath = getMoonLitPath(phaseAngle, 100, 100, 94);
+const isHero = size === 'hero';
+const isCompact = size === 'cell';
+
+const sizeClasses: Record<typeof size, string> = {
+  hero: "h-60 w-60 sm:h-72 sm:w-72 lg:h-[340px] lg:w-[340px]",
+  card: "h-12 w-12",
+  cell: "h-5 w-5 sm:h-8 sm:w-8",
+  guide: "h-20 w-20",
+};
+
+const clipId = `moon-disk-${idSuffix}`;
+const maskId = `moon-lit-mask-${idSuffix}`;
+const surfaceGradId = `moon-surface-${idSuffix}`;
+const blurId = `moon-terminator-blur-${idSuffix}`;
+const ariaLabel = `${phaseName}, illuminazione ${illumination}%`;
+---
+
+<div
+  class:list={[
+    'relative inline-flex items-center justify-center select-none',
+    isHero && 'rounded-full',
+    className,
+  ]}
+  data-moon-container={dataMoonId}
+>
+  {
+    isHero && (
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -inset-6 rounded-full"
+        style="background: radial-gradient(circle, rgba(138, 184, 245, 0.14) 0%, rgba(138, 184, 245, 0.04) 48%, rgba(8, 14, 28, 0) 72%);"
+      />
+    )
+  }
+
+  <svg
+    viewBox="0 0 200 200"
+    class:list={[sizeClasses[size], 'relative block']}
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : ariaLabel}
+    aria-hidden={decorative ? 'true' : undefined}
+    data-moon-svg={dataMoonId}
+  >
+    <defs>
+      <clipPath id={clipId}>
+        <circle cx="100" cy="100" r="94" />
+      </clipPath>
+
+      {
+        isCompact && (
+          <radialGradient id={surfaceGradId} cx="38%" cy="35%" r="68%">
+            <stop offset="0%" stop-color="#F1F5F9" />
+            <stop offset="65%" stop-color="#DCE3EE" />
+            <stop offset="100%" stop-color="#9BA8BE" />
+          </radialGradient>
+        )
+      }
+
+      {
+        !isCompact && (
+          <filter id={blurId} x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="2.0" />
+          </filter>
+        )
+      }
+
+      <mask id={maskId}>
+        <rect x="0" y="0" width="200" height="200" fill="#000000" />
+        <path
+          data-moon-mask-path={dataMoonId}
+          d={litPath}
+          fill="#FFFFFF"
+          filter={!isCompact ? `url(#${blurId})` : undefined}
+        />
+      </mask>
+    </defs>
+
+    <!-- Unlit lunar disk base -->
+    <circle cx="100" cy="100" r="94" fill="#0B1324" />
+
+    {
+      !isCompact ? (
+        <>
+          {/* Faintly visible dark side (earthshine) using real NASA orthographic disc */}
+          <image
+            href="/images/moon-disc.webp"
+            x="5"
+            y="5"
+            width="190"
+            height="190"
+            clip-path={`url(#${clipId})`}
+            opacity="0.11"
+          />
+
+          {/* Sunlit lunar surface masked by soft geometric terminator */}
+          <g mask={`url(#${maskId})`} clip-path={`url(#${clipId})`}>
+            <image
+              href="/images/moon-disc.webp"
+              x="5"
+              y="5"
+              width="190"
+              height="190"
+            />
+          </g>
+        </>
+      ) : (
+        <g mask={`url(#${maskId})`} clip-path={`url(#${clipId})`}>
+          <circle cx="100" cy="100" r="94" fill={`url(#${surfaceGradId})`} />
+        </g>
+      )
+    }
+  </svg>
+</div>

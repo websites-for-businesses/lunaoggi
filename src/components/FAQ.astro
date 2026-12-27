@@ -1,0 +1,54 @@
+---
+export interface FaqItem {
+  id?: string;
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+  headingId?: string;
+}
+
+const {
+  items,
+  heading = 'Domande frequenti sulla Luna',
+  headingId = 'faq-heading',
+} = Astro.props;
+---
+
+<section aria-labelledby={headingId} class="mt-14">
+  <h2 id={headingId} class="text-2xl font-semibold text-[#F1F5F9] sm:text-[30px]">
+    {heading}
+  </h2>
+
+  <div class="mt-5 space-y-3">
+    {
+      items.map((item) => (
+        <details class="group card-observatory overflow-hidden">
+          <summary class="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-medium text-[#F1F5F9] hover:bg-[#17253D]/60">
+            <span>{item.question}</span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="shrink-0 text-[#93A4BE] transition-transform duration-200 group-open:rotate-180"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="border-t border-[#293B57]/70 px-5 py-4 text-[16px] leading-relaxed text-[#B5C2D6]">
+            <p data-faq-answer={item.id}>{item.answer}</p>
+          </div>
+        </details>
+      ))
+    }
+  </div>
+</section>

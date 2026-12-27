@@ -1,0 +1,27 @@
+name: Daily Lunar Rebuild
+
+on:
+  schedule:
+    # Runs daily at 23:05 UTC (00:05 CET / 01:05 CEST)
+    - cron: '5 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-cloudflare-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify deploy hook secret
+        env:
+          HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "Error: CLOUDFLARE_DEPLOY_HOOK secret is not configured." >&2
+            exit 1
+          fi
+
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          curl -fsS -X POST "$HOOK_URL"
+          echo "Cloudflare Pages rebuild triggered successfully."

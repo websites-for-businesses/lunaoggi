@@ -1,0 +1,53 @@
+---
+// Lightweight, accessible dedication toggle immediately below FAQ and above footer.
+---
+
+<div class="mt-10 flex flex-col items-center text-center">
+  <button
+    id="dedication-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="dedication-message"
+    aria-label="Mostra dedica speciale"
+    class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-transparent text-[#93A4BE] transition-colors hover:border-[#293B57] hover:bg-[#101B30] hover:text-[#8AB8F5] focus-visible:outline-2 focus-visible:outline-[#8AB8F5]"
+  >
+    <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M36 12A20 20 0 1 0 51.5 40.5 16 16 0 1 1 36 12Z" fill="currentColor" />
+    </svg>
+  </button>
+
+  <div
+    id="dedication-message"
+    aria-hidden="true"
+    class="max-h-0 max-w-md overflow-hidden opacity-0 transition-all duration-300 ease-out"
+  >
+    <div class="mt-4 rounded-2xl border border-[#293B57] bg-[#101B30]/80 px-6 py-5">
+      <p class="text-sm font-semibold tracking-wide text-[#8AB8F5]">Per Hamna</p>
+      <p class="mt-2 text-sm leading-relaxed text-[#B5C2D6]">
+        Quando guardo la luna, penso a te. E per un istante, la distanza non esiste più.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const btn = document.getElementById('dedication-toggle');
+  const msg = document.getElementById('dedication-message');
+
+  if (btn && msg) {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const next = !expanded;
+      btn.setAttribute('aria-expanded', String(next));
+      btn.setAttribute(
+        'aria-label',
+        next ? 'Nascondi dedica speciale' : 'Mostra dedica speciale',
+      );
+      msg.setAttribute('aria-hidden', String(!next));
+      msg.classList.toggle('max-h-0', !next);
+      msg.classList.toggle('opacity-0', !next);
+      msg.classList.toggle('max-h-48', next);
+      msg.classList.toggle('opacity-100', next);
+    });
+  }
+</script>

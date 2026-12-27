@@ -1,11 +1,449 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import MoonVisual from "../components/MoonVisual.astro";
+import EventList from "../components/EventList.astro";
+import LunarCalendar from "../components/LunarCalendar.astro";
+import FAQ, { type FaqItem } from "../components/FAQ.astro";
+import Dedication from "../components/Dedication.astro";
+import {
+  getDayLunarData,
+  getMonthCalendarData,
+  getPhaseDescriptionIt,
+  getTodaysPastMajorEvent,
+  getUpcomingMajorEvents,
+} from "../lib/astronomy";
+import {
+  formatDaysToNextPhase,
+  getCalendarPath,
+  getMonthNameLower,
+  getRomeCalendarDayDiff,
+  getRomeDateKey,
+  getRomeDateParts,
+} from "../lib/dates";
+import {
+  buildCanonicalUrl,
+  buildWebPageSchema,
+  buildWebSiteSchema,
+} from "../lib/seo";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const now = new Date();
+const romeParts = getRomeDateParts(now);
+const todayKey = getRomeDateKey(now);
+
+const todayData = getDayLunarData(
+  romeParts.year,
+  romeParts.month,
+  romeParts.day,
+);
+const phaseDescription = getPhaseDescriptionIt(todayData.phaseName);
+const todaysPastEvent = getTodaysPastMajorEvent(now);
+const upcomingEvents = getUpcomingMajorEvents(now, 4);
+const nextEvent = upcomingEvents[0];
+const nextFullMoon =
+  upcomingEvents.find((e) => e.quarter === 2) ??
+  getUpcomingMajorEvents(now, 8).find((e) => e.quarter === 2);
+const nextNewMoon =
+  upcomingEvents.find((e) => e.quarter === 0) ??
+  getUpcomingMajorEvents(now, 8).find((e) => e.quarter === 0);
+
+const daysToNext = nextEvent ? getRomeCalendarDayDiff(now, nextEvent.date) : 0;
+
+const currentMonthCalendar = getMonthCalendarData(
+  romeParts.year,
+  romeParts.month,
+);
+const currentCalendarPath = getCalendarPath(romeParts.year, romeParts.month);
+const currentCalendarLabel = `Calendario lunare ${getMonthNameLower(romeParts.month)} ${romeParts.year}`;
+const distanceFormatted = `${new Intl.NumberFormat("it-IT").format(todayData.distanceKm)} km`;
+
+const pageTitle = "Fase Lunare Oggi: Luna e Calendario Lunare | LunaOggi";
+const pageDescription =
+  "Scopri la fase lunare di oggi, la percentuale di illuminazione, le prossime fasi e il calendario lunare aggiornato per l'Italia.";
+
+const schemas = [
+  buildWebSiteSchema(),
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDescription,
+    url: buildCanonicalUrl("/"),
+  }),
+];
+
+const faqItems: FaqItem[] = [
+  {
+    id: "phase-today",
+    question: "Che fase lunare c’è oggi?",
+    answer: `Oggi (${todayData.italianDate}) la Luna si trova nella fase di ${todayData.phaseName}, con un’illuminazione del ${todayData.illumination}% e un’età lunare di ${todayData.lunarAgeFormatted} giorni dall’ultima Luna nuova.`,
+  },
+  {
+    id: "illumination-today",
+    question: "Quanto è illuminata la Luna oggi?",
+    answer: `L’illuminazione lunare di oggi è pari al ${todayData.illumination}%. Il valore viene calcolato per il fuso orario Europe/Rome usando le efemeridi di astronomy-engine.`,
+  },
+  {
+    id: "next-full",
+    question: "Quando sarà la prossima luna piena?",
+    answer: nextFullMoon
+      ? `La prossima Luna piena sarà il ${nextFullMoon.italianDate} alle ore ${nextFullMoon.italianTime} (ora italiana).`
+      : "Consulta la pagina delle prossime fasi lunari per la data esatta della prossima Luna piena.",
+  },
+  {
+    id: "next-new",
+    question: "Quando sarà la prossima luna nuova?",
+    answer: nextNewMoon
+      ? `La prossima Luna nuova sarà il ${nextNewMoon.italianDate} alle ore ${nextNewMoon.italianTime} (ora italiana).`
+      : "Consulta la pagina delle prossime fasi lunari per la data esatta della prossima Luna nuova.",
+  },
+  {
+    id: "waxing-or-waning",
+    question: "La Luna è crescente o calante?",
+    answer: todayData.isWaxing
+      ? `Oggi la Luna è in fase crescente (${todayData.phaseName}): la parte illuminata visibile dall’Italia è sul lato destro e aumenta verso la Luna piena.`
+      : `Oggi la Luna è in fase calante (${todayData.phaseName}): la parte illuminata visibile dall’Italia è sul lato sinistro e diminuisce verso la Luna nuova.`,
+  },
+  {
+    id: "cycle-duration",
+    question: "Quanto dura un ciclo lunare?",
+    answer:
+      "Un ciclo lunare completo (mese sinodico, da una Luna nuova alla successiva) dura in media circa 29,53 giorni. La durata esatta varia leggermente di ciclo in ciclo a causa dell’orbita ellittica della Luna.",
+  },
+];
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/"
+  schemas={schemas}
+  activeNav="oggi"
+>
+  <div
+    data-build-date-key={todayKey}
+    data-build-italian-date={todayData.italianDate}
+    class="mx-auto max-w-[1200px] px-4 pt-6 pb-10 md:px-6 lg:px-8 lg:pt-10"
+  >
+    <!-- Stale data fallback notice (hidden unless feed cannot cover current Rome date) -->
+    <div
+      id="stale-data-banner"
+      role="status"
+      class="mb-6 hidden rounded-xl border border-[#8AB8F5]/50 bg-[#17253D] px-4 py-3 text-sm text-[#F1F5F9]"
+    >
+      <strong>Nota di aggiornamento:</strong> i dati mostrati sono stati
+      calcolati per il <span data-stale-date>{todayData.italianDate}</span>{" "}
+      (fuso Europe/Rome). Ricarica la pagina tra qualche minuto per verificare
+      l’aggiornamento giornaliero.
+    </div>
+
+    <!-- Hero section: Desktop 2-col, Mobile stacked in exact DESIGN.md order -->
+    <section
+      aria-labelledby="hero-h1"
+      class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+    >
+      <!-- Left column wrapper (contents on mobile so grid order places Moon between H1 and phase) -->
+      <div class="contents lg:col-span-7 lg:block">
+        <!-- 1. Date -->
+        <p class="order-1 text-sm font-medium text-[#93A4BE] tabular-nums">
+          <span data-today-weekday-date>{todayData.italianWeekdayDate}</span>
+          <span class="ml-2 text-xs text-[#93A4BE]/80">
+            &middot; Ora italiana
+          </span>
+        </p>
+
+        <!-- 2. H1 -->
+        <h1
+          id="hero-h1"
+          data-hero-heading-prefix
+          class="order-2 mt-2 text-[34px] font-bold leading-tight text-[#F1F5F9] md:text-[48px]"
+        >
+          Fase lunare di oggi
+        </h1>
+
+        <!-- 4. Phase name and description (shown below Moon on mobile via order-4) -->
+        <div class="order-4 lg:mt-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <p
+              data-today-phase-name
+              class="text-[26px] font-semibold text-[#8AB8F5] md:text-[32px]"
+            >
+              {todayData.phaseName}
+            </p>
+            {todaysPastEvent && (
+              <span class="rounded-full border border-[#8AB8F5]/50 bg-[#17253D] px-3 py-1 text-xs font-medium text-[#8AB8F5]">
+                Evento di oggi alle {todaysPastEvent.italianTime}
+              </span>
+            )}
+          </div>
+
+          <p
+            data-today-phase-desc
+            class="mt-2.5 max-w-xl text-base leading-relaxed text-[#B5C2D6]"
+          >
+            {phaseDescription}
+          </p>
+        </div>
+
+        <!-- 5. Key statistics -->
+        <div class="order-5 mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:mt-6">
+          <div class="card-observatory p-4">
+            <div class="flex items-center gap-2 text-xs font-medium text-[#93A4BE]">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+              </svg>
+              <span>Illuminazione</span>
+            </div>
+            <p
+              data-today-illumination
+              class="mt-1.5 text-2xl font-semibold text-[#F1F5F9] tabular-nums"
+            >
+              {todayData.illumination}%
+            </p>
+          </div>
+
+          <div class="card-observatory p-4">
+            <div class="flex items-center gap-2 text-xs font-medium text-[#93A4BE]">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+              <span>Età della Luna</span>
+            </div>
+            <p
+              data-today-age
+              class="mt-1.5 text-2xl font-semibold text-[#F1F5F9] tabular-nums"
+            >
+              {todayData.lunarAgeFormatted} giorni
+            </p>
+          </div>
+
+          <div class="card-observatory p-4">
+            <div class="flex items-center gap-2 text-xs font-medium text-[#93A4BE]">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>Prossima fase</span>
+            </div>
+            <p
+              data-next-phase-name
+              class="mt-1.5 text-base font-semibold text-[#8AB8F5]"
+            >
+              {nextEvent?.name ?? "—"}
+            </p>
+            <p
+              data-next-phase-date
+              class="mt-0.5 text-xs text-[#B5C2D6] tabular-nums"
+            >
+              {nextEvent
+                ? `${nextEvent.italianDate} · ${nextEvent.italianTime}`
+                : ""}
+            </p>
+          </div>
+        </div>
+
+        <!-- Secondary metrics + Calendar CTA -->
+        <div class="order-6 mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:mt-6">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[#93A4BE] tabular-nums">
+            <span>
+              Giorni alla prossima fase:{" "}
+              <strong data-days-to-next class="font-medium text-[#F1F5F9]">
+                {formatDaysToNextPhase(daysToNext)}
+              </strong>
+            </span>
+            <span>
+              Distanza:{" "}
+              <strong data-today-distance class="font-medium text-[#F1F5F9]">
+                {distanceFormatted}
+              </strong>
+            </span>
+          </div>
+
+          <a
+            href={currentCalendarPath}
+            data-today-calendar-link
+            class="btn-primary shrink-0"
+          >
+            <span data-today-calendar-label>{currentCalendarLabel}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Moon visualization (order-3 on mobile, right column on desktop) -->
+      <div class="order-3 flex justify-center py-2 lg:col-span-5 lg:justify-end">
+        <MoonVisual
+          phaseAngle={todayData.phaseAngle}
+          phaseName={todayData.phaseName}
+          illumination={todayData.illumination}
+          size="hero"
+          idSuffix="hero"
+          dataMoonId="hero"
+        />
+      </div>
+    </section>
+
+    <!-- Upcoming major phases -->
+    <section aria-labelledby="upcoming-heading" class="mt-14">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2
+            id="upcoming-heading"
+            class="text-2xl font-semibold text-[#F1F5F9] sm:text-[30px]"
+          >
+            Prossime fasi lunari
+          </h2>
+          <p class="mt-1 text-sm text-[#93A4BE]">
+            I prossimi quattro eventi principali del ciclo lunare (ora locale
+            italiana).
+          </p>
+        </div>
+        <a
+          href="/prossime-fasi-lunari/"
+          class="text-sm font-medium text-[#8AB8F5] no-underline hover:underline"
+        >
+          Vedi tutti i prossimi eventi &rarr;
+        </a>
+      </div>
+
+      <div class="mt-5">
+        <EventList
+          events={upcomingEvents}
+          showCalendarLinks={true}
+          idPrefix="home-up"
+          trackDynamic={true}
+        />
+      </div>
+    </section>
+
+    <!-- Current month calendar -->
+    <section aria-labelledby="month-cal-section-heading" class="mt-14">
+      <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2
+            id="month-cal-section-heading"
+            class="text-2xl font-semibold text-[#F1F5F9] sm:text-[30px]"
+          >
+            Calendario lunare del mese
+          </h2>
+          <p class="mt-1 text-sm text-[#93A4BE]">
+            Panoramica giorno per giorno di{" "}
+            {currentMonthCalendar.monthNameLower} {currentMonthCalendar.year}.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-4 text-sm">
+          <a
+            href={currentCalendarPath}
+            data-today-calendar-link
+            class="font-medium text-[#8AB8F5] no-underline hover:underline"
+          >
+            Apri pagina del mese &rarr;
+          </a>
+          <a
+            href="/calendario-lunare/"
+            class="font-medium text-[#B5C2D6] no-underline hover:text-[#F1F5F9] hover:underline"
+          >
+            Tutti i mesi &rarr;
+          </a>
+        </div>
+      </div>
+
+      <LunarCalendar
+        calendar={currentMonthCalendar}
+        todayDateKey={todayKey}
+        showHeaderControls={false}
+        idPrefix="home-cal"
+      />
+    </section>
+
+    <!-- Centered readable-width column for editorial article & FAQ -->
+    <div class="mx-auto max-w-[760px]">
+      <!-- Editorial content -->
+      <section aria-labelledby="editorial-heading" class="mt-14">
+        <h2
+          id="editorial-heading"
+          class="text-2xl font-semibold text-[#F1F5F9] sm:text-[30px]"
+        >
+          Come cambia la Luna durante il mese
+        </h2>
+        <div class="mt-4 space-y-4 text-base leading-relaxed text-[#B5C2D6]">
+          <p>
+            La <strong>fase lunare di oggi</strong> dipende dalla posizione
+            relativa tra Sole, Terra e Luna lungo l’orbita lunare. Mentre la
+            Luna orbita attorno alla Terra, il tempo medio necessario per tornare
+            alla stessa fase — ad esempio tra una Luna nuova e la successiva —
+            è di circa 29,5 giorni (detto <em>mese sinodico</em>). Durante questo
+            ciclo, la porzione della sua superficie illuminata dal Sole e
+            visibile dal nostro pianeta varia in modo continuo.
+          </p>
+          <p>
+            Quando la Luna si sposta dalla <strong>Luna nuova</strong> verso la{" "}
+            <strong>Luna piena</strong> si parla di fase <em>crescente</em>:
+            dall’Italia (emisfero boreale) il disco inizia a illuminarsi dal
+            lato destro, passando per la falce crescente, il primo quarto e la
+            gibbosa crescente.
+          </p>
+          <p>
+            Dopo il plenilunio inizia la fase <em>calante</em>: la luce si
+            riduce progressivamente da destra verso sinistra attraversando la
+            gibbosa calante, l’ultimo quarto e la falce calante, fino a tornare
+            alla Luna nuova.
+          </p>
+          <p class="pt-1">
+            Puoi approfondire tutte le otto fasi nella{" "}
+            <a
+              href="/guida/"
+              class="font-medium text-[#8AB8F5] hover:underline"
+            >
+              guida completa alle fasi lunari
+            </a>{" "}
+            oppure consultare l’intero{" "}
+            <a
+              href="/calendario-lunare/"
+              class="font-medium text-[#8AB8F5] hover:underline"
+            >
+              calendario lunare annuale
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+
+      <!-- FAQ section -->
+      <FAQ items={faqItems} />
+
+      <!-- Special dedication -->
+      <Dedication />
+    </div>
+  </div>
+
+  <script>
+    import { initDailyFreshness } from "../lib/freshness";
+    initDailyFreshness();
+  </script>
+</BaseLayout>

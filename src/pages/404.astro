@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MoonVisual from '../components/MoonVisual.astro';
+
+const pageTitle = 'Pagina non trovata (404) | LunaOggi';
+const pageDescription =
+  'La pagina richiesta non è stata trovata su LunaOggi. Torna alla fase lunare di oggi o consulta il calendario lunare.';
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <div class="mx-auto flex max-w-[760px] flex-col items-center px-4 py-16 text-center md:px-6 lg:py-24">
+    <MoonVisual
+      phaseAngle={315}
+      phaseName="Falce calante"
+      illumination={15}
+      size="guide"
+      idSuffix="not-found"
+      decorative={true}
+    />
+
+    <p class="mt-6 text-xs font-semibold tracking-widest uppercase text-[#93A4BE]">
+      Errore 404
+    </p>
+    <h1 class="mt-2 text-[34px] font-bold leading-tight text-[#F1F5F9] md:text-[48px]">
+      Pagina non trovata
+    </h1>
+    <p class="mt-4 max-w-md text-base leading-relaxed text-[#B5C2D6]">
+      L’indirizzo che hai cercato non esiste o non è più disponibile. Puoi tornare alla fase
+      lunare di oggi oppure consultare il calendario lunare mensile.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="/" class="btn-primary">
+        Vai alla fase lunare di oggi
+      </a>
+      <a href="/calendario-lunare/" class="btn-secondary">
+        Apri il calendario lunare
+      </a>
+    </div>
+  </div>
+</BaseLayout>

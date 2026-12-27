@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import LunarCalendar from '../../../components/LunarCalendar.astro';
+import { getAvailableMonths, getMonthCalendarData } from '../../../lib/astronomy';
+import { getRomeDateKey, getRomeDateParts } from '../../../lib/dates';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildWebPageSchema,
+} from '../../../lib/seo';
+
+export function getStaticPaths() {
+  const now = new Date();
+  const baseYear = getRomeDateParts(now).year;
+  const available = getAvailableMonths(baseYear);
+
+  return available.map((m, idx) => ({
+    params: {
+      anno: String(m.year),
+      mese: m.slug,
+    },
+    props: {
+      year: m.year,
+      month: m.month,
+      prevMonth:
+        idx > 0
+          ? {
+              label: `${available[idx - 1].nameTitle} ${available[idx - 1].year}`,
+              href: available[idx - 1].path,
+            }
+          : null,
+      nextMonth:
+        idx < available.length - 1
+          ? {
+              label: `${available[idx + 1].nameTitle} ${available[idx + 1].year}`,
+              href: available[idx + 1].path,
+            }
+          : null,
+    },
+  }));
+}
+
+interface Props {
+  year: number;
+  month: number;
+  prevMonth: { label: string; href: string } | null;
+  nextMonth: { label: string; href: string } | null;
+}
+
+const { year, month, prevMonth, nextMonth } = Astro.props;
+const todayKey = getRomeDateKey(new Date());
+const calendar = getMonthCalendarData(year, month);
+const canonicalPath = `/calendario-lunare/${year}/${calendar.monthSlug}/`;
+
+const pageTitle = `Calendario Lunare ${calendar.monthNameTitle} ${year} | LunaOggi`;
+const pageDescription = `Consulta il calendario lunare di ${calendar.monthNameLower} ${year}: date della luna piena, luna nuova, primo e ultimo quarto e fasi lunari giorno per giorno.`;
+
+const breadcrumbs = [
+  { label: 'Oggi', href: '/' },
+  { label: 'Calendario lunare', href: '/calendario-lunare/' },
+  { label: `${calendar.monthNameTitle} ${year}`, href: canonicalPath },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDescription,
+    url: buildCanonicalUrl(canonicalPath),
+  }),
+  buildBreadcrumbSchema(breadcrumbs),
+];
+
+const formatEventListIt = (events: typeof calendar.fullMoons) =>
+  events.map((e) => `${e.italianDate} alle ore ${e.italianTime}`).join(' e ');
+
+const startDay = calendar.days[0];
+const endDay = calendar.days[calendar.days.length - 1];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={canonicalPath}
+  schemas={schemas}
+  activeNav="calendario"
+>
+  <div class="mx-auto max-w-[1200px] px-4 pt-6 pb-10 md:px-6 lg:px-8 lg:pt-10">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="max-w-[760px]">
+      <h1 class="text-[34px] font-bold leading-tight text-[#F1F5F9] md:text-[48px]">
+        Calendario lunare di {calendar.monthNameLower} {year}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-[#B5C2D6] md:text-[17px]">
+        Il mese di {calendar.monthNameLower} {year} inizia con la fase di{' '}
+        <strong class="font-medium text-[#F1F5F9]">{startDay.phaseName}</strong> (illuminazione{' '}
+        {startDay.illumination}%) e si conclude il {calendar.daysInMonth} {calendar.monthNameLower}{' '}
+        con la fase di <strong class="font-medium text-[#F1F5F9]">{endDay.phaseName}</strong>{' '}
+        (illuminazione {endDay.illumination}%). Nel corso del mese si verificano{' '}
+        {calendar.majorEvents.length} fasi lunari principali secondo il fuso orario Europe/Rome.
+      </p>
+    </header>
+
+    <div class="mt-8">
+      <LunarCalendar
+        calendar={calendar}
+        todayDateKey={todayKey}
+        prevMonth={prevMonth}
+        nextMonth={nextMonth}
+        showHeaderControls={true}
+        idPrefix={`m-${year}-${month}`}
+      />
+    </div>
+
+    <!-- Factual monthly sections -->
+    <div class="mt-12 max-w-[760px] space-y-10">
+      <section aria-labelledby="fasi-mese-heading">
+        <h2 id="fasi-mese-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Fasi lunari di {calendar.monthNameLower} {year}
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          Tutte le date e gli orari seguenti sono calcolati per l’Italia (Europe/Rome):
+        </p>
+        <ul class="mt-4 space-y-2.5">
+          {
+            calendar.majorEvents.map((ev) => (
+              <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#293B57] bg-[#101B30] px-4 py-3 text-sm sm:text-base">
+                <span class="font-semibold text-[#8AB8F5]">{ev.name}</span>
+                <span class="text-[#F1F5F9] tabular-nums">
+                  {ev.italianDate} &middot; ore {ev.italianTime}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="full-moon-heading">
+        <h2 id="full-moon-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Quando sarà la luna piena di {calendar.monthNameLower}?
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          {
+            calendar.fullMoons.length > 0
+              ? calendar.fullMoons.length > 1
+                ? `A ${calendar.monthNameLower} ${year} si verificano due pleniluni: il ${formatEventListIt(calendar.fullMoons)} (ora italiana).`
+                : `La Luna piena di ${calendar.monthNameLower} ${year} è prevista il ${formatEventListIt(calendar.fullMoons)} (ora italiana).`
+              : `Nel mese di ${calendar.monthNameLower} ${year} non cade alcuna Luna piena: il plenilunio si verifica nei mesi adiacenti.`
+          }
+        </p>
+      </section>
+
+      <section aria-labelledby="new-moon-heading">
+        <h2 id="new-moon-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Quando sarà la luna nuova di {calendar.monthNameLower}?
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          {
+            calendar.newMoons.length > 0
+              ? calendar.newMoons.length > 1
+                ? `A ${calendar.monthNameLower} ${year} si verificano due noviluni: il ${formatEventListIt(calendar.newMoons)} (ora italiana).`
+                : `La Luna nuova di ${calendar.monthNameLower} ${year} è prevista il ${formatEventListIt(calendar.newMoons)} (ora italiana).`
+              : `Nel mese di ${calendar.monthNameLower} ${year} non cade alcuna Luna nuova: il novilunio si verifica nei mesi adiacenti.`
+          }
+        </p>
+      </section>
+
+      <div class="flex flex-wrap gap-4 border-t border-[#293B57] pt-6 text-sm">
+        <a href="/calendario-lunare/" class="font-medium text-[#8AB8F5] no-underline hover:underline">
+          &larr; Torna al calendario lunare
+        </a>
+        <a href="/prossime-fasi-lunari/" class="font-medium text-[#8AB8F5] no-underline hover:underline">
+          Prossime fasi lunari &rarr;
+        </a>
+        <a href="/" class="font-medium text-[#B5C2D6] no-underline hover:text-[#F1F5F9] hover:underline">
+          Fase lunare di oggi
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

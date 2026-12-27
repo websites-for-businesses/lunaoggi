@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import MoonVisual from '../components/MoonVisual.astro';
+import { getPhaseDescriptionIt, type LunarPhaseName } from '../lib/astronomy';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildWebPageSchema,
+} from '../lib/seo';
+
+const pageTitle = 'Fasi Lunari: Le 8 Fasi della Luna Spiegate | LunaOggi';
+const pageDescription =
+  'Guida completa alle otto fasi lunari: come funziona il ciclo lunare, differenza tra luna crescente e calante, e differenza tra fasi lunari ed eclissi.';
+
+const breadcrumbs = [
+  { label: 'Oggi', href: '/' },
+  { label: 'Guida alle fasi lunari', href: '/guida/' },
+];
+
+const schemas = [
+  buildWebPageSchema({
+    title: pageTitle,
+    description: pageDescription,
+    url: buildCanonicalUrl('/guida/'),
+  }),
+  buildBreadcrumbSchema(breadcrumbs),
+];
+
+const eightPhases: Array<{
+  name: LunarPhaseName;
+  angle: number;
+  illumination: number;
+  order: string;
+}> = [
+  { name: 'Luna nuova', angle: 0, illumination: 0, order: '1. Fase principale (0°)' },
+  { name: 'Falce crescente', angle: 45, illumination: 15, order: '2. Fase intermedia' },
+  { name: 'Primo quarto', angle: 90, illumination: 50, order: '3. Fase principale (90°)' },
+  { name: 'Gibbosa crescente', angle: 135, illumination: 85, order: '4. Fase intermedia' },
+  { name: 'Luna piena', angle: 180, illumination: 100, order: '5. Fase principale (180°)' },
+  { name: 'Gibbosa calante', angle: 225, illumination: 85, order: '6. Fase intermedia' },
+  { name: 'Ultimo quarto', angle: 270, illumination: 50, order: '7. Fase principale (270°)' },
+  { name: 'Falce calante', angle: 315, illumination: 15, order: '8. Fase intermedia' },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/guida/"
+  schemas={schemas}
+  activeNav="guida"
+>
+  <div class="mx-auto max-w-[1200px] px-4 pt-6 pb-10 md:px-6 lg:px-8 lg:pt-10">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="max-w-[760px]">
+      <h1 class="text-[34px] font-bold leading-tight text-[#F1F5F9] md:text-[48px]">
+        Guida alle fasi lunari
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-[#B5C2D6] md:text-[17px]">
+        Come nasce il ciclo delle fasi lunari, quali sono le otto fasi della Luna osservabili
+        dall’Italia e come interpretare il calendario lunare di LunaOggi.
+      </p>
+    </header>
+
+    <!-- Eight phases grid -->
+    <section aria-labelledby="otto-fasi-heading" class="mt-10">
+      <h2 id="otto-fasi-heading" class="text-2xl font-semibold text-[#F1F5F9] sm:text-[30px]">
+        Le otto fasi lunari
+      </h2>
+      <p class="mt-2 max-w-[760px] text-base text-[#B5C2D6]">
+        Il ciclo lunare viene suddiviso convenzionalmente in quattro fasi principali (istanti
+        astronomici precisi) e quattro fasi intermedie.
+      </p>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          eightPhases.map((phase, idx) => (
+            <article class="card-observatory flex flex-col items-start gap-4 p-5">
+              <div class="flex w-full items-center justify-between gap-3">
+                <MoonVisual
+                  phaseAngle={phase.angle}
+                  phaseName={phase.name}
+                  illumination={phase.illumination}
+                  size="guide"
+                  idSuffix={`guide-${idx}`}
+                />
+                <span class="text-xs font-medium text-[#93A4BE] tabular-nums">
+                  {phase.order}
+                </span>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-[#F1F5F9]">{phase.name}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[#B5C2D6]">
+                  {getPhaseDescriptionIt(phase.name)}
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Editorial explanations -->
+    <div class="mt-14 max-w-[760px] space-y-10">
+      <section aria-labelledby="perche-fasi-heading">
+        <h2 id="perche-fasi-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Perché la Luna cambia aspetto
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          La Luna non emette luce propria: brilla riflettendo la luce del Sole. In ogni istante
+          metà della sfera lunare è illuminata dal Sole e metà è in ombra. Mentre la Luna orbita
+          attorno alla Terra, cambia l’angolo da cui osserviamo quell’emisfero illuminato, dando
+          origine alle diverse fasi.
+        </p>
+      </section>
+
+      <section aria-labelledby="crescente-calante-heading">
+        <h2 id="crescente-calante-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Differenza tra luna crescente e luna calante
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          Dall’Italia e da tutto l’emisfero boreale è facile distinguere a colpo d’occhio se la
+          Luna sta crescendo o calando:
+        </p>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-base text-[#B5C2D6]">
+          <li>
+            <strong class="text-[#F1F5F9]">Luna crescente:</strong> la parte illuminata si trova
+            sul <strong>lato destro</strong> del disco lunare e aumenta giorno dopo giorno dalla
+            Luna nuova alla Luna piena.
+          </li>
+          <li>
+            <strong class="text-[#F1F5F9]">Luna calante:</strong> la parte illuminata si trova sul{' '}
+            <strong>lato sinistro</strong> e diminuisce progressivamente dalla Luna piena alla Luna
+            nuova.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="ciclo-lunare-heading">
+        <h2 id="ciclo-lunare-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Quanto dura il ciclo lunare
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          Il tempo necessario affinché la Luna torni alla stessa fase rispetto al Sole (mese
+          sinodico) è in media di <strong>29,53 giorni</strong> (29 giorni, 12 ore e 44 minuti).
+          Poiché l’orbita lunare non è perfettamente circolare, la durata effettiva di un singolo
+          ciclo può variare di alcune ore.
+        </p>
+      </section>
+
+      <section aria-labelledby="eclissi-heading">
+        <h2 id="eclissi-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Fasi lunari ed eclissi: non sono la stessa cosa
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          Le fasi lunari si ripetono ogni mese e sono dovute alla normale geometria tra Sole, Terra
+          e Luna. Un’eclissi lunare, invece, avviene solo quando Terra, Sole e Luna si allineano
+          quasi esattamente durante una Luna piena e la Luna attraversa il cono d’ombra proiettato
+          dalla Terra. Poiché l’orbita lunare è inclinata di circa 5° rispetto all’eclittica, le
+          eclissi si verificano solo poche volte all’anno.
+        </p>
+      </section>
+
+      <section aria-labelledby="uso-calendario-heading">
+        <h2 id="uso-calendario-heading" class="text-2xl font-semibold text-[#F1F5F9]">
+          Come usare il calendario di LunaOggi
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#B5C2D6]">
+          Puoi controllare la situazione aggiornata nella pagina{' '}
+          <a href="/" class="font-medium text-[#8AB8F5] hover:underline">
+            Fase lunare di oggi
+          </a>
+          , pianificare le osservazioni con il{' '}
+          <a href="/calendario-lunare/" class="font-medium text-[#8AB8F5] hover:underline">
+            Calendario lunare
+          </a>{' '}
+          mensile oppure verificare le date esatte nella sezione{' '}
+          <a href="/prossime-fasi-lunari/" class="font-medium text-[#8AB8F5] hover:underline">
+            Prossime fasi lunari
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

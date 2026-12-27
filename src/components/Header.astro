@@ -1,0 +1,186 @@
+---
+interface Props {
+  activeNav?: 'oggi' | 'calendario' | 'prossime' | 'guida' | null;
+}
+
+const { activeNav = null } = Astro.props;
+
+const navItems = [
+  { key: 'oggi', label: 'Oggi', href: '/' },
+  { key: 'calendario', label: 'Calendario lunare', href: '/calendario-lunare/' },
+  { key: 'prossime', label: 'Prossime fasi', href: '/prossime-fasi-lunari/' },
+  { key: 'guida', label: 'Guida', href: '/guida/' },
+] as const;
+---
+
+<header class="sticky top-0 z-40 border-b border-[#293B57] bg-[#080E1C]/95 backdrop-blur-sm">
+  <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 md:px-6 lg:px-8">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2.5 text-[#F1F5F9] no-underline hover:opacity-90"
+      aria-label="LunaOggi — Home"
+    >
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 64 64"
+        aria-hidden="true"
+        class="shrink-0"
+      >
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#293B57" stroke-width="2" />
+        <path d="M36 12A20 20 0 1 0 51.5 40.5 16 16 0 1 1 36 12Z" fill="#E4E8EF" />
+        <circle cx="45" cy="19" r="2.5" fill="#E9C878" />
+      </svg>
+      <span class="text-lg font-bold tracking-tight text-[#F1F5F9]">LunaOggi</span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav aria-label="Navigazione principale" class="hidden md:flex md:items-center md:gap-7">
+      {
+        navItems.map((item) => {
+          const isActive = activeNav === item.key;
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'relative py-2 text-[15px] font-medium no-underline transition-colors',
+                isActive
+                  ? 'text-[#F1F5F9]'
+                  : 'text-[#B5C2D6] hover:text-[#F1F5F9]',
+              ]}
+            >
+              {item.label}
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  class="absolute right-0 -bottom-[1px] left-0 h-0.5 rounded-full bg-[#8AB8F5]"
+                />
+              )}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Mobile menu button -->
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      class="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#5B7396] bg-[#101B30] text-[#F1F5F9] hover:border-[#8AB8F5] md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-nav-panel"
+      aria-label="Apri menu di navigazione"
+    >
+      <svg
+        id="mobile-menu-icon-open"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+      </svg>
+      <svg
+        id="mobile-menu-icon-close"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+        class="hidden"
+      >
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile navigation panel -->
+  <div
+    id="mobile-nav-panel"
+    class="hidden border-t border-[#293B57] bg-[#101B30] md:hidden"
+  >
+    <nav aria-label="Navigazione mobile" class="mx-auto flex max-w-[1200px] flex-col gap-1 px-4 py-3">
+      {
+        navItems.map((item) => {
+          const isActive = activeNav === item.key;
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'flex min-h-[44px] items-center justify-between rounded-lg px-3 py-2 text-base font-medium no-underline',
+                isActive
+                  ? 'bg-[#17253D] text-[#F1F5F9] border border-[#293B57]'
+                  : 'text-[#B5C2D6] hover:bg-[#17253D]/60 hover:text-[#F1F5F9]',
+              ]}
+            >
+              <span>{item.label}</span>
+              {isActive && (
+                <span class="h-2 w-2 rounded-full bg-[#8AB8F5]" aria-hidden="true" />
+              )}
+            </a>
+          );
+        })
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const panel = document.getElementById('mobile-nav-panel');
+  const iconOpen = document.getElementById('mobile-menu-icon-open');
+  const iconClose = document.getElementById('mobile-menu-icon-close');
+
+  if (toggleBtn && panel && iconOpen && iconClose) {
+    const setOpen = (open: boolean) => {
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      toggleBtn.setAttribute(
+        'aria-label',
+        open ? 'Chiudi menu di navigazione' : 'Apri menu di navigazione',
+      );
+      panel.classList.toggle('hidden', !open);
+      iconOpen.classList.toggle('hidden', open);
+      iconClose.classList.toggle('hidden', !open);
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+      setOpen(!isOpen);
+    });
+
+    panel.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node | null;
+      if (
+        target &&
+        toggleBtn.getAttribute('aria-expanded') === 'true' &&
+        !panel.contains(target) &&
+        !toggleBtn.contains(target)
+      ) {
+        setOpen(false);
+      }
+    });
+  }
+</script>
