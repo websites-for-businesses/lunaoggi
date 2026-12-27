@@ -1,10 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MoonVisual from '../components/MoonVisual.astro';
+import { buildCanonicalUrl, buildWebPageSchema } from '../lib/seo';
 
 const pageTitle = 'Pagina non trovata (404) | LunaOggi';
 const pageDescription =
   'La pagina richiesta non è stata trovata su LunaOggi. Torna alla fase lunare di oggi o consulta il calendario lunare.';
+const canonicalUrl = buildCanonicalUrl('/404.html');
 ---
 
 <BaseLayout
@@ -12,6 +14,7 @@ const pageDescription =
   description={pageDescription}
   canonicalPath="/404.html"
   noindex={true}
+  schemas={[buildWebPageSchema({ title: pageTitle, description: pageDescription, url: canonicalUrl })]}
 >
   <div class="mx-auto flex max-w-[760px] flex-col items-center px-4 py-16 text-center md:px-6 lg:py-24">
     <MoonVisual
@@ -30,7 +33,7 @@ const pageDescription =
       Pagina non trovata
     </h1>
     <p class="mt-4 max-w-md text-base leading-relaxed text-[#B5C2D6]">
-      L’indirizzo che hai cercato non esiste o non è più disponibile. Puoi tornare alla fase
+      L'indirizzo che hai cercato non esiste o non è più disponibile. Puoi tornare alla fase
       lunare di oggi oppure consultare il calendario lunare mensile.
     </p>
 
@@ -42,5 +45,26 @@ const pageDescription =
         Apri il calendario lunare
       </a>
     </div>
+
+    <nav class="mt-10 flex flex-wrap justify-center gap-2 text-sm leading-none" aria-label="Pagine utili">
+      <a href="/" class="px-3 py-1.5 rounded-lg border border-[#293B57] bg-[#101B30]/60 text-[#B5C2D6] hover:text-[#F1F5F9] hover:border-[#8AB8F5] transition-colors">
+        Oggi
+      </a>
+      <a href="/calendario-lunare/" class="px-3 py-1.5 rounded-lg border border-[#293B57] bg-[#101B30]/60 text-[#B5C2D6] hover:text-[#F1F5F9] hover:border-[#8AB8F5] transition-colors">
+        Calendario lunare
+      </a>
+      <a href="/prossime-fasi-lunari/" class="px-3 py-1.5 rounded-lg border border-[#293B57] bg-[#101B30]/60 text-[#B5C2D6] hover:text-[#F1F5F9] hover:border-[#8AB8F5] transition-colors">
+        Prossime fasi
+      </a>
+      <a href="/guida/" class="px-3 py-1.5 rounded-lg border border-[#293B57] bg-[#101B30]/60 text-[#B5C2D6] hover:text-[#F1F5F9] hover:border-[#8AB8F5] transition-colors">
+        Guida alle fasi
+      </a>
+      <a href="/chi-siamo/" class="px-3 py-1.5 rounded-lg border border-[#293B57] bg-[#101B30]/60 text-[#B5C2D6] hover:text-[#F1F5F9] hover:border-[#8AB8F5] transition-colors">
+        Chi siamo
+      </a>
+      <a href="/contatti/" class="px-3 py-1.5 rounded-lg border border-[#293B57] bg-[#101B30]/60 text-[#B5C2D6] hover:text-[#F1F5F9] hover:border-[#8AB8F5] transition-colors">
+        Contatti
+      </a>
+    </nav>
   </div>
 </BaseLayout>
