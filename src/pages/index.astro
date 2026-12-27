@@ -381,8 +381,8 @@ const faqItems: FaqItem[] = [
       />
     </section>
 
-    <!-- Centered readable-width column for editorial article & FAQ -->
-    <div class="mx-auto max-w-[760px]">
+    <!-- Readable-width column (left-aligned) for editorial article & FAQ -->
+    <div class="max-w-[760px]">
       <!-- Editorial content -->
       <section aria-labelledby="editorial-heading" class="mt-14">
         <h2
@@ -436,10 +436,10 @@ const faqItems: FaqItem[] = [
 
       <!-- FAQ section -->
       <FAQ items={faqItems} />
-
-      <!-- Special dedication -->
-      <Dedication />
     </div>
+
+    <!-- Special dedication -->
+    <Dedication />
   </div>
 
   <script>
