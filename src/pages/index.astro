@@ -58,7 +58,7 @@ const distanceFormatted = `${new Intl.NumberFormat("it-IT").format(todayData.dis
 
 const pageTitle = "Fase Lunare Oggi: Luna e Calendario Lunare | LunaOggi";
 const pageDescription =
-  "Scopri la fase lunare di oggi, la percentuale di illuminazione, le prossime fasi e il calendario lunare aggiornato per l'Italia.";
+  "Scopri la fase lunare di oggi: com'è la luna, se è crescente o calante, l'illuminazione e il calendario lunare aggiornato per l'Italia.";
 
 const schemas = [
   buildWebSiteSchema(),
@@ -72,13 +72,18 @@ const schemas = [
 const faqItems: FaqItem[] = [
   {
     id: "phase-today",
-    question: "Che fase lunare c’è oggi?",
+    question: "Qual è la fase lunare di oggi?",
     answer: `Oggi (${todayData.italianDate}) la Luna si trova nella fase di ${todayData.phaseName}, con un’illuminazione del ${todayData.illumination}% e un’età lunare di ${todayData.lunarAgeFormatted} giorni dall’ultima Luna nuova.`,
   },
   {
     id: "illumination-today",
     question: "Quanto è illuminata la Luna oggi?",
     answer: `L’illuminazione lunare di oggi è pari al ${todayData.illumination}%. Il valore viene calcolato per il fuso orario Europe/Rome usando le efemeridi di astronomy-engine.`,
+  },
+  {
+    id: "com-è-luna-oggi",
+    question: "Com'è la luna oggi?",
+    answer: `Oggi (${todayData.italianDate}) la Luna si trova in fase ${todayData.phaseName.toLowerCase()}, con un’illuminazione del ${todayData.illumination}%. La parte illuminata è visibile ${todayData.isWaxing ? 'sul lato destro' : 'sul lato sinistro'} del disco lunare dall'Italia.`,
   },
   {
     id: "next-full",
@@ -96,7 +101,7 @@ const faqItems: FaqItem[] = [
   },
   {
     id: "waxing-or-waning",
-    question: "La Luna è crescente o calante?",
+    question: "La luna oggi è calante o crescente?",
     answer: todayData.isWaxing
       ? `Oggi la Luna è in fase crescente (${todayData.phaseName}): la parte illuminata visibile dall’Italia è sul lato destro e aumenta verso la Luna piena.`
       : `Oggi la Luna è in fase calante (${todayData.phaseName}): la parte illuminata visibile dall’Italia è sul lato sinistro e diminuisce verso la Luna nuova.`,

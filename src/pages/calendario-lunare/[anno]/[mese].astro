@@ -54,7 +54,7 @@ const calendar = getMonthCalendarData(year, month);
 const canonicalPath = `/calendario-lunare/${year}/${calendar.monthSlug}/`;
 
 const pageTitle = `Calendario Lunare ${calendar.monthNameTitle} ${year} | LunaOggi`;
-const pageDescription = `Consulta il calendario lunare di ${calendar.monthNameLower} ${year}: date della luna piena, luna nuova, primo e ultimo quarto e fasi lunari giorno per giorno.`;
+const pageDescription = `Consulta il calendario lunare di ${calendar.monthNameLower} ${year}: date della luna piena ${calendar.monthNameLower} ${year}, luna nuova ${calendar.monthNameLower} ${year}, primo e ultimo quarto e fasi lunari giorno per giorno.`;
 
 const breadcrumbs = [
   { label: 'Oggi', href: '/' },
@@ -98,7 +98,8 @@ const endDay = calendar.days[calendar.days.length - 1];
         {startDay.illumination}%) e si conclude il {calendar.daysInMonth} {calendar.monthNameLower}{' '}
         con la fase di <strong class="font-medium text-[#F1F5F9]">{endDay.phaseName}</strong>{' '}
         (illuminazione {endDay.illumination}%). Nel corso del mese si verificano{' '}
-        {calendar.majorEvents.length} fasi lunari principali secondo il fuso orario Europe/Rome.
+        {calendar.majorEvents.length} fasi lunari principali secondo il fuso orario Europe/Rome,
+        incluse le date della luna piena e della luna nuova di {calendar.monthNameLower} {year}.
       </p>
     </header>
 

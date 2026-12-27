@@ -150,6 +150,10 @@ export function initDailyFreshness() {
         `Oggi (${dayData.italianDate}) la Luna si trova nella fase di ${dayData.phaseName}, con un’illuminazione del ${dayData.illumination}% e un’età lunare di ${dayData.lunarAgeFormatted} giorni dall’ultima Luna nuova.`,
       );
       setText(
+        '[data-faq-answer="com-è-luna-oggi"]',
+        `Oggi (${dayData.italianDate}) la Luna si trova in fase ${dayData.phaseName.toLowerCase()}, con un’illuminazione del ${dayData.illumination}%. La parte illuminata è visibile ${dayData.isWaxing ? 'sul lato destro' : 'sul lato sinistro'} del disco lunare dall'Italia.`,
+      );
+      setText(
         '[data-faq-answer="illumination-today"]',
         `L’illuminazione lunare di oggi è pari al ${dayData.illumination}%. Il valore viene calcolato per il fuso orario Europe/Rome usando le efemeridi di astronomy-engine.`,
       );
