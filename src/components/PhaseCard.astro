@@ -1,6 +1,7 @@
 ---
 import MoonVisual from './MoonVisual.astro';
 import type { MajorLunarEvent } from '../lib/astronomy';
+import { getMonthNameLower } from '../lib/dates';
 
 interface Props {
   event: MajorLunarEvent;
@@ -92,7 +93,7 @@ const phaseIllumination: Record<0 | 1 | 2 | 3, number> = {
           data-upcoming-link={cardIndex !== undefined ? String(cardIndex) : undefined}
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8AB8F5] no-underline hover:underline"
         >
-          <span>Vedi calendario del mese</span>
+          <span>Vedi calendario del {getMonthNameLower(event.month)} {event.year}</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>
